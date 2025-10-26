@@ -8,13 +8,33 @@
 
 #define VERSION "0.1"
 
+/*** Room Definitions ****/
+typedef struct Exit {
+    const char *direction;
+    int to_room_id;
+} Exit;
+typedef struct Room {
+    int id;
+    const char *name;
+    const char *description;
+    struct Exit exits[6]; // North, East, South, West, Up, Down
+} Room;
+
+Room map [] = {
+    {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}},
+    {1, "Hallway", "You are in a long hallway.", {{"WEST", 0}, {"SOUTH", 2}}},
+    {2, "Engine Room", "You are in the engine room.", {{"NORTH", 1}}}
+};
+
+unsigned int position = 0; // Starting in Crew Quarters
+
 /**** Resources  ****/
 static const char T_INTRO[] = {
 #embed "texts/0_intro.txt"  
 , 0
 };
 
-
+/**** Helper Functions ****/
 static void sleep_ms(int ms) { usleep(ms * 1000); }
 
 static size_t next_codepoint_len(const char *s, size_t len, size_t pos, wchar_t *out) {
@@ -73,11 +93,17 @@ void parse_and_execute_command(const char *cmd) {
         const char *help_text = 
             "Available commands:\n"
             "  HELP - Show this help message\n"
+            "  LOOK - Look around the current room\n"
             "  EXIT - Exit the program\n";
         typewriter_u8(help_text, 40.0);
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
         typewriter_u8("Exiting program. Goodbye!\n", 30.0);
         exit(0);
+    } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
+        Room *current_room = &map[position];
+        char buf[1024];
+        snprintf(buf, sizeof(buf), "%s\n%s\n", current_room->name, current_room->description);
+        typewriter_u8(buf, 30.0);
     } else {
         typewriter_u8("Unknown command. Type HELP for a list of commands.\n", 40.0);
     }
