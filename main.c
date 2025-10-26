@@ -20,6 +20,7 @@ typedef struct Room {
     struct Exit exits[6]; // North, East, South, West, Up, Down
 } Room;
 
+/**** Game Globals ****/
 Room map [] = {
     {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}},
     {1, "Hallway", "You are in a long hallway.", {{"WEST", 0}, {"SOUTH", 2}}},
@@ -27,6 +28,8 @@ Room map [] = {
 };
 
 unsigned int position = 0; // Starting in Crew Quarters
+
+double output_speed_regular = 30.0; // by default we print at 30 characters per second
 
 /**** Resources  ****/
 static const char T_INTRO[] = {
@@ -54,7 +57,7 @@ static bool is_space_byte(char b) {
 }
 
 void typewriter_u8(const char *u8, double cps) {
-    if (cps <= 0) cps = 30.0;                // code points per second
+    if (cps <= 0) cps = output_speed_regular;                // code points per second
     int base_ms = (int)(1000.0 / cps);
 
     setvbuf(stdout, NULL, _IONBF, 0);        // snappy output
@@ -97,13 +100,13 @@ void parse_and_execute_command(const char *cmd) {
             "  EXIT - Exit the program\n";
         typewriter_u8(help_text, 40.0);
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
-        typewriter_u8("Exiting program. Goodbye!\n", 30.0);
+        typewriter_u8("Exiting program. Goodbye!\n", output_speed_regular);
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
         Room *current_room = &map[position];
         char buf[1024];
         snprintf(buf, sizeof(buf), "%s\n%s\n", current_room->name, current_room->description);
-        typewriter_u8(buf, 30.0);
+        typewriter_u8(buf, output_speed_regular);
     } else {
         typewriter_u8("Unknown command. Type HELP for a list of commands.\n", 40.0);
     }
