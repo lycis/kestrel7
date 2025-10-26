@@ -1,7 +1,7 @@
 CC      := cc
 CFLAGS  := -std=c23 -Wall -Wextra -O2
 OBJS    := typewriter.o main.o
-NAME    := kestral7
+NAME    := kestrel7
 
 main: $(OBJS)
 	$(CC) $(CFLAGS) $^ -o $(NAME)
