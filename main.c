@@ -7,6 +7,10 @@
 #include <unistd.h>  // usleep
 
 #define VERSION "0.1"
+#define MAX_EXIT_SIZE 6
+
+/**** Prototypes ****/
+void parse_and_execute_command(const char *cmd);
 
 /*** Room Definitions ****/
 typedef struct Exit {
@@ -17,7 +21,7 @@ typedef struct Room {
     int id;
     const char *name;
     const char *description;
-    struct Exit exits[6]; // North, East, South, West, Up, Down
+    struct Exit exits[MAX_EXIT_SIZE]; // North, East, South, West, Up, Down
 } Room;
 
 /**** Game Globals ****/
@@ -87,6 +91,74 @@ void to_uppercase(char *str) {
     }
 }
 
+bool is_direction_in_current_room(const char *dir) {
+    #ifdef DEBUG
+    printf("DEBUG: Checking if direction '%s' is valid in room ID %d\n", dir, map[position].id);
+    #endif
+
+    Room *current_room = &map[position];
+    Exit *exits = current_room->exits;
+    
+    for(int i=0; i < MAX_EXIT_SIZE; ++i) {
+        #ifdef DEBUG
+        printf("DEBUG: Comparing with exit direction '%s'\n", exits[i].direction ? exits[i].direction : "NULL");
+        #endif
+        if (exits[i].direction == NULL) continue;
+        char *cpy_dir = strdup(dir);
+        to_uppercase(cpy_dir);
+        char *cpy_exit_dir = strdup(exits[i].direction);
+        to_uppercase(cpy_exit_dir);
+        if (strcmp(cpy_dir, cpy_exit_dir)) return true;
+    }
+    return false;
+}
+
+void move_player_in_direction(const char *dir) {
+    Room *current_room = &map[position];
+    Exit *exits = current_room->exits;
+    for(int i=0; i < MAX_EXIT_SIZE; ++i) {
+        if (exits[i].direction == NULL) continue;
+        char *cpy_dir = strdup(dir);
+        to_uppercase(cpy_dir);
+        char *cpy_exit_dir = strdup(exits[i].direction);
+        to_uppercase(cpy_exit_dir);
+        if (strcmp(cpy_dir, cpy_exit_dir) == 0) {
+            position = exits[i].to_room_id;
+            Room *new_room = &map[position];
+            char buf[1024];
+            snprintf(buf, sizeof(buf), "You move %s to the %s.\n", exits[i].direction, new_room->name);
+            typewriter_u8(buf, output_speed_regular);
+            parse_and_execute_command("LOOK\n");
+            return;
+        }
+    }
+    typewriter_u8("You can't go that way.\n", output_speed_regular);
+}
+
+void show_room_description() {
+    Room *current_room = &map[position];
+    char buf[2048];
+    snprintf(buf, sizeof(buf), "%s\n\n%s\n", current_room->name, current_room->description);
+    typewriter_u8(buf, output_speed_regular);
+
+    Exit *exits = current_room->exits;
+    char exits_buf[256] = "Exits: ";
+    bool first = true;
+    #ifdef DEBUG
+    printf("DEBUG: Listing exits for room ID %d\n", current_room->id);
+    #endif
+    for(int i=0; i < MAX_EXIT_SIZE; ++i) {
+        if (exits[i].direction == NULL) continue;
+        if (!first) {
+            strncat(exits_buf, ", ", sizeof(exits_buf) - strlen(exits_buf) - 1);
+        }
+        strncat(exits_buf, exits[i].direction, sizeof(exits_buf) - strlen(exits_buf) - 1);
+        first = false; 
+    }
+    strncat(exits_buf, "\n", sizeof(exits_buf) - strlen(exits_buf) - 1);
+    typewriter_u8(exits_buf, output_speed_regular);
+}
+
 void parse_and_execute_command(const char *cmd) {
     char cmd_copy[1024];
     strncpy(cmd_copy, cmd, sizeof(cmd_copy) - 1);
@@ -103,21 +175,45 @@ void parse_and_execute_command(const char *cmd) {
         typewriter_u8("Exiting program. Goodbye!\n", output_speed_regular);
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
-        Room *current_room = &map[position];
-        char buf[1024];
-        snprintf(buf, sizeof(buf), "%s\n%s\n", current_room->name, current_room->description);
-        typewriter_u8(buf, output_speed_regular);
+       show_room_description();
+    } else if (is_direction_in_current_room(cmd_copy)) {
+        if(cmd_copy[strlen(cmd_copy) - 1] == '\n') {
+            cmd_copy[strlen(cmd_copy) - 1] = '\0'; // remove newline
+        }
+        move_player_in_direction(cmd_copy);
     } else {
         typewriter_u8("Unknown command. Type HELP for a list of commands.\n", 40.0);
     }
 }
 
-int main(void) {
+void parse_args(int argc, char *argv[]) {
+    for (int i = 1; i < argc; ++i) {
+        // set output speed
+        if (strcmp(argv[i], "--speed") == 0 && i + 1 < argc) {
+            output_speed_regular = atof(argv[i + 1]);
+            printf("Output Speed set to %f\n", output_speed_regular);
+            i++; // skip next arg
+        } else if(strcmp(argv[i], "--help") == 0) {
+            printf("Kestral-7 Help:\n");
+            printf("  --speed <cps>   Set output speed in characters per second\n");
+            printf("  --help          Show this help message\n");
+            exit(0);
+        }
+    }
+}
+
+int main(int argc, char *argv[]) {
     char buf[256];
     setlocale(LC_ALL, ""); // honor your UTF-8 environment
+
+    parse_args(argc, argv);
+
     sprintf(buf, "Kestral-7 %s\n\n", VERSION);
-    typewriter_u8(buf, 28.0);
-    typewriter_u8(T_INTRO, 20.0);
+    #ifdef DEBUG
+    strcat(buf, "DEBUG MODE ENABLED\n\n");
+    #endif
+    typewriter_u8(buf, output_speed_regular);
+    typewriter_u8(T_INTRO, output_speed_regular);
 
     do {
         printf("\n> ");
