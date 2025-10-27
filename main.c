@@ -254,6 +254,42 @@ void show_inventory() {
         typewriter_u8(inv_buf, output_speed_regular);
 }
 
+void drop_item(const char *item_name) {
+    char item_name_upper[256];
+    strncpy(item_name_upper, item_name, sizeof(item_name_upper) - 1);
+    item_name_upper[sizeof(item_name_upper) - 1] = '\0';
+    if (item_name_upper[strlen(item_name_upper) - 1] == '\n') {
+        item_name_upper[strlen(item_name_upper) - 1] = '\0'; // remove newline
+    }
+    to_uppercase(item_name_upper);
+    #ifdef DEBUG
+    printf("DEBUG: Attempting to drop item '%s'\n", item_name_upper);
+    #endif
+    bool found_item = false;
+    for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+        char item_in_inv_upper[256];
+        strncpy(item_in_inv_upper, items[i].name, sizeof(item_in_inv_upper) - 1);
+        item_in_inv_upper[sizeof(item_in_inv_upper) - 1] = '\0';
+        to_uppercase(item_in_inv_upper);
+        if (items[i].location_room_id == ITEM_CARRIED) {
+            #ifdef DEBUG
+            printf("DEBUG: Comparing '%s' with '%s'\n", item_in_inv_upper, item_name_upper);
+            #endif
+            if (strcmp(item_in_inv_upper, item_name_upper) == 0) {
+                items[i].location_room_id = map[position].id;
+                char buf[256];
+                snprintf(buf, sizeof(buf), "You drop the %s.\n", items[i].name);
+                typewriter_u8(buf, output_speed_regular);
+                found_item = true;
+                break;
+            }
+        }
+    }
+    if (!found_item) {
+        typewriter_u8("You are not carrying that item.\n", output_speed_regular);
+    }
+}
+
 void parse_and_execute_command(const char *cmd) {
     char cmd_copy[1024];
     strncpy(cmd_copy, cmd, sizeof(cmd_copy) - 1);
@@ -266,7 +302,8 @@ void parse_and_execute_command(const char *cmd) {
             "  LOOK        - Look around the current room\n"
             "  EXIT        - Exit the program\n"
             "  INVENTORY   - Show your inventory\n"
-            "  TAKE <item> - Take an item\n";
+            "  TAKE <item> - Take an item\n"
+            "  DROP <item> - Drop an item\n";
         typewriter_u8(help_text, 40.0);
         return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
@@ -282,6 +319,11 @@ void parse_and_execute_command(const char *cmd) {
         return;
     } else if (strcmp(cmd_copy, "INVENTORY\n") == 0 || strcmp(cmd_copy, "INV\n") == 0 || strcmp(cmd_copy, "I\n") == 0) {
         show_inventory();
+        return;
+    } else if (strcmp(cmd_copy, "DROP ") == 0 || strncmp(cmd_copy, "DROP ", 5) == 0) {
+        char *item_name = strdup(cmd + 5); // original case
+        to_uppercase(item_name);
+        drop_item(item_name);
         return;
     }
     
