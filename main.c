@@ -298,12 +298,13 @@ void parse_and_execute_command(const char *cmd) {
     if (strcmp(cmd_copy, "HELP\n") == 0) {
         const char *help_text = 
             "Available commands:\n"
-            "  HELP          - Show this help message\n"
-            "  LOOK          - Look around the current room\n"
-            "  EXIT          - Exit the program\n"
-            "  (I)NVENTORY   - Show your inventory\n"
-            "  TAKE <item>   - Take an item\n"
-            "  DROP <item>   - Drop an item\n";
+            "  HELP             - Show this help message\n"
+            "  LOOK             - Look around the current room\n"
+            "  EXIT             - Exit the program\n"
+            "  (I)NVENTORY      - Show your inventory\n"
+            "  TAKE <item>      - Take an item\n"
+            "  DROP <item>      - Drop an item\n"
+            "  E(X)AMINE <item> - Examine an item)\n";
         typewriter_u8(help_text, 40.0);
         return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
@@ -324,6 +325,39 @@ void parse_and_execute_command(const char *cmd) {
         char *item_name = strdup(cmd + 5); // original case
         to_uppercase(item_name);
         drop_item(item_name);
+        return;
+    } else if (strcmp(cmd_copy, "EXAMINE ") == 0 || strncmp(cmd_copy, "EXAMINE ", 8) == 0 ||
+               strcmp(cmd_copy, "X ") == 0 || strncmp(cmd_copy, "X ", 2) == 0) {
+        char *item_name = NULL;
+        if (strncmp(cmd_copy, "EXAMINE ", 8) == 0) {
+            item_name = strdup(cmd + 8); // original case
+        } else {
+            item_name = strdup(cmd + 2); // original case
+        }
+        if(item_name[strlen(item_name) - 1] == '\n') {
+            item_name[strlen(item_name) - 1] = '\0'; // remove newline
+        }
+        to_uppercase(item_name);
+        bool found_item = false;
+        for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+            char item_in_inv_upper[256];
+            strncpy(item_in_inv_upper, items[i].name, sizeof(item_in_inv_upper) - 1);
+            item_in_inv_upper[sizeof(item_in_inv_upper) - 1] = '\0';
+            to_uppercase(item_in_inv_upper);
+            #ifdef DEBUG
+            printf("DEBUG: Examining item '%s' (looking for '%s')\n", item_in_inv_upper, item_name);
+            #endif
+            if (strcmp(item_in_inv_upper, item_name) == 0) {
+                char buf[1024];
+                snprintf(buf, sizeof(buf), "%s\n", items[i].description);
+                typewriter_u8(buf, output_speed_regular);
+                found_item = true;
+                break;
+            }
+        }
+        if (!found_item) {
+            typewriter_u8("You don't see that item here or in your inventory.\n", output_speed_regular);
+        }
         return;
     }
     
