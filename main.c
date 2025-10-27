@@ -234,6 +234,26 @@ void take_item(char *item_name) {
     }
 }
 
+void show_inventory() {
+    char inv_buf[2048] = "You are carrying: ";
+        bool first_item = true;
+        for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+            if (items[i].location_room_id == ITEM_CARRIED) {
+                if (!first_item) {
+                    strncat(inv_buf, ", ", sizeof(inv_buf) - strlen(inv_buf) - 1);
+                }
+                strncat(inv_buf, items[i].name, sizeof(inv_buf) - strlen(inv_buf) - 1);
+                first_item = false;
+            }
+        }
+        if (first_item) {
+            strncat(inv_buf, "nothing.\n", sizeof(inv_buf) - strlen(inv_buf) - 1);
+        } else {
+            strncat(inv_buf, "\n", sizeof(inv_buf) - strlen(inv_buf) - 1);
+        }
+        typewriter_u8(inv_buf, output_speed_regular);
+}
+
 void parse_and_execute_command(const char *cmd) {
     char cmd_copy[1024];
     strncpy(cmd_copy, cmd, sizeof(cmd_copy) - 1);
@@ -245,6 +265,7 @@ void parse_and_execute_command(const char *cmd) {
             "  HELP        - Show this help message\n"
             "  LOOK        - Look around the current room\n"
             "  EXIT        - Exit the program\n"
+            "  INVENTORY   - Show your inventory\n"
             "  TAKE <item> - Take an item\n";
         typewriter_u8(help_text, 40.0);
         return;
@@ -258,6 +279,9 @@ void parse_and_execute_command(const char *cmd) {
         char *item_name = strdup(cmd + 5); // original case
         to_uppercase(item_name);
         take_item(item_name);
+        return;
+    } else if (strcmp(cmd_copy, "INVENTORY\n") == 0 || strcmp(cmd_copy, "INV\n") == 0 || strcmp(cmd_copy, "I\n") == 0) {
+        show_inventory();
         return;
     }
     
