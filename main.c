@@ -100,16 +100,20 @@ bool is_direction_in_current_room(const char *dir) {
     Exit *exits = current_room->exits;
     
     for(int i=0; i < MAX_EXIT_SIZE; ++i) {
-        #ifdef DEBUG
-        printf("DEBUG: Comparing with exit direction '%s'\n", exits[i].direction ? exits[i].direction : "NULL");
-        #endif
         if (exits[i].direction == NULL) continue;
         char *cpy_dir = strdup(dir);
         to_uppercase(cpy_dir);
         char *cpy_exit_dir = strdup(exits[i].direction);
         to_uppercase(cpy_exit_dir);
-        if (strcmp(cpy_dir, cpy_exit_dir)) return true;
+        #ifdef DEBUG
+        printf("DEBUG: Comparing '%s' with exit direction '%s'\n", cpy_dir, cpy_exit_dir);
+        #endif
+        if (strcmp(cpy_dir, cpy_exit_dir) == 0) return true;
     }
+
+    #ifdef DEBUG
+    printf("DEBUG: Direction '%s' is NOT valid in room ID %d\n", dir, map[position].id);
+    #endif
     return false;
 }
 
@@ -132,7 +136,6 @@ void move_player_in_direction(const char *dir) {
             return;
         }
     }
-    typewriter_u8("You can't go that way.\n", output_speed_regular);
 }
 
 void show_room_description() {
@@ -171,19 +174,33 @@ void parse_and_execute_command(const char *cmd) {
             "  LOOK - Look around the current room\n"
             "  EXIT - Exit the program\n";
         typewriter_u8(help_text, 40.0);
+        return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
         typewriter_u8("Exiting program. Goodbye!\n", output_speed_regular);
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
        show_room_description();
-    } else if (is_direction_in_current_room(cmd_copy)) {
-        if(cmd_copy[strlen(cmd_copy) - 1] == '\n') {
-            cmd_copy[strlen(cmd_copy) - 1] = '\0'; // remove newline
-        }
-        move_player_in_direction(cmd_copy);
-    } else {
-        typewriter_u8("Unknown command. Type HELP for a list of commands.\n", 40.0);
+       return;
     }
+    
+    // normalize directions from shortcuts
+    if(strcmp(cmd_copy, "N\n") == 0) strcpy(cmd_copy, "NORTH\n");
+    else if(strcmp(cmd_copy, "S\n") == 0) strcpy(cmd_copy, "SOUTH\n");
+    else if(strcmp(cmd_copy, "E\n") == 0) strcpy(cmd_copy, "EAST\n");
+    else if(strcmp(cmd_copy, "W\n") == 0) strcpy(cmd_copy, "WEST\n");
+    else if(strcmp(cmd_copy, "U\n") == 0) strcpy(cmd_copy, "UP\n");
+    else if(strcmp(cmd_copy, "D\n") == 0) strcpy(cmd_copy, "DOWN\n");
+
+    if(cmd_copy[strlen(cmd_copy) - 1] == '\n') {
+        cmd_copy[strlen(cmd_copy) - 1] = '\0'; // remove newline
+    }
+
+    if (is_direction_in_current_room(cmd_copy)) {
+        move_player_in_direction(cmd_copy);
+        return;
+    } 
+    
+    typewriter_u8("Unknown command.\n", output_speed_regular);
 }
 
 void parse_args(int argc, char *argv[]) {
