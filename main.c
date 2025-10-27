@@ -298,12 +298,12 @@ void parse_and_execute_command(const char *cmd) {
     if (strcmp(cmd_copy, "HELP\n") == 0) {
         const char *help_text = 
             "Available commands:\n"
-            "  HELP        - Show this help message\n"
-            "  LOOK        - Look around the current room\n"
-            "  EXIT        - Exit the program\n"
-            "  INVENTORY   - Show your inventory\n"
-            "  TAKE <item> - Take an item\n"
-            "  DROP <item> - Drop an item\n";
+            "  HELP          - Show this help message\n"
+            "  LOOK          - Look around the current room\n"
+            "  EXIT          - Exit the program\n"
+            "  (I)NVENTORY   - Show your inventory\n"
+            "  TAKE <item>   - Take an item\n"
+            "  DROP <item>   - Drop an item\n";
         typewriter_u8(help_text, 40.0);
         return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
