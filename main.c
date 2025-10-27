@@ -9,8 +9,17 @@
 #define VERSION "0.1"
 #define MAX_EXIT_SIZE 6
 
+#define ITEM_CARRIED -1
+#define ITEM_NOT_IN_GAME -2
+
 /**** Prototypes ****/
 void parse_and_execute_command(const char *cmd);
+
+/**** Resources  ****/
+static const char T_INTRO[] = {
+#embed "texts/0_intro.txt"  
+, 0
+};
 
 /*** Room Definitions ****/
 typedef struct Exit {
@@ -24,6 +33,13 @@ typedef struct Room {
     struct Exit exits[MAX_EXIT_SIZE]; // North, East, South, West, Up, Down
 } Room;
 
+typedef struct Item {
+    int id;
+    const char *name;
+    const char *description;
+    int location_room_id; // -1 if carried by player, -2 if not in game
+} Item;
+
 /**** Game Globals ****/
 Room map [] = {
     {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}},
@@ -35,10 +51,9 @@ unsigned int position = 0; // Starting in Crew Quarters
 
 double output_speed_regular = 30.0; // by default we print at 30 characters per second
 
-/**** Resources  ****/
-static const char T_INTRO[] = {
-#embed "texts/0_intro.txt"  
-, 0
+Item items [] = {
+    {0, "Wrench", "A sturdy wrench.", 0},
+    {1, "Keycard", "A keycard with access to restricted areas.", 1}
 };
 
 /**** Helper Functions ****/
@@ -144,6 +159,27 @@ void show_room_description() {
     snprintf(buf, sizeof(buf), "%s\n\n%s\n", current_room->name, current_room->description);
     typewriter_u8(buf, output_speed_regular);
 
+    // show items in the room
+    char items_buf[256] = "You see: ";
+    bool first_item = true;
+    #ifdef DEBUG
+    printf("DEBUG: Listing items in room ID %d\n", current_room->id);
+    #endif
+    for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+        if (items[i].location_room_id == current_room->id) {
+            if (!first_item) {
+                strncat(items_buf, ", ", sizeof(items_buf) - strlen(items_buf) - 1);
+            }
+            strncat(items_buf, items[i].name, sizeof(items_buf) - strlen(items_buf) - 1);
+            first_item = false;
+        }
+    }
+    if (!first_item) {
+        strncat(items_buf, "\n", sizeof(items_buf) - strlen(items_buf) - 1);
+        typewriter_u8(items_buf, output_speed_regular);
+    }
+
+    // show exits
     Exit *exits = current_room->exits;
     char exits_buf[256] = "Exits: ";
     bool first = true;
@@ -162,6 +198,42 @@ void show_room_description() {
     typewriter_u8(exits_buf, output_speed_regular);
 }
 
+void take_item(char *item_name) {
+    if (item_name[strlen(item_name) - 1] == '\n') {
+        item_name[strlen(item_name) - 1] = '\0'; // remove newline
+    }
+    #ifdef DEBUG
+    printf("DEBUG: Attempting to take item '%s'\n", item_name);
+    #endif
+    Room *current_room = &map[position];
+    bool found_item = false;
+    for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+        #ifdef DEBUG
+        printf("DEBUG: Checking item '%s' in room ID %d\n", items[i].name, items[i].location_room_id);
+        #endif
+        if (items[i].location_room_id == current_room->id) {
+            char item_name_upper[256];
+            strncpy(item_name_upper, items[i].name, sizeof(item_name_upper) - 1);
+            item_name_upper[sizeof(item_name_upper) - 1] = '\0';
+            to_uppercase(item_name_upper);
+            #ifdef DEBUG
+            printf("DEBUG: Comparing '%s' with '%s'\n", item_name_upper, item_name);
+            #endif
+            if (strcmp(item_name_upper, item_name) == 0) {
+                items[i].location_room_id = ITEM_CARRIED;
+                char buf[256];
+                snprintf(buf, sizeof(buf), "You take the %s.\n", items[i].name);
+                typewriter_u8(buf, output_speed_regular);
+                found_item = true;
+                break;
+            }
+        }
+    }
+    if (!found_item) {
+        typewriter_u8("There is no such item here.\n", output_speed_regular);
+    }
+}
+
 void parse_and_execute_command(const char *cmd) {
     char cmd_copy[1024];
     strncpy(cmd_copy, cmd, sizeof(cmd_copy) - 1);
@@ -170,17 +242,23 @@ void parse_and_execute_command(const char *cmd) {
     if (strcmp(cmd_copy, "HELP\n") == 0) {
         const char *help_text = 
             "Available commands:\n"
-            "  HELP - Show this help message\n"
-            "  LOOK - Look around the current room\n"
-            "  EXIT - Exit the program\n";
+            "  HELP        - Show this help message\n"
+            "  LOOK        - Look around the current room\n"
+            "  EXIT        - Exit the program\n"
+            "  TAKE <item> - Take an item\n";
         typewriter_u8(help_text, 40.0);
         return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
         typewriter_u8("Exiting program. Goodbye!\n", output_speed_regular);
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
-       show_room_description();
-       return;
+        show_room_description();
+        return;
+    } else if (strcmp(cmd_copy, "TAKE ") == 0 || strncmp(cmd_copy, "TAKE ", 5) == 0) {
+        char *item_name = strdup(cmd + 5); // original case
+        to_uppercase(item_name);
+        take_item(item_name);
+        return;
     }
     
     // normalize directions from shortcuts
