@@ -3,80 +3,33 @@
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>   // mbrtowc, mbstate_t
-#include <stdbool.h>
 #include <unistd.h>  // usleep
 
-#define VERSION "0.1"
-#define MAX_EXIT_SIZE 6
+#include "game.h"
+#include "rooms/crew_quarters.h"
+#include "rooms/engine_room.h"
+#include "rooms/hallway.h"
 
-#define ITEM_CARRIED -1
-#define ITEM_NOT_IN_GAME -2
+#define VERSION "0.1"
 
 /**** Prototypes ****/
 void parse_and_execute_command(const char *cmd);
 void typewriter_u8(const char *u8, double cps);
-
-/**** Resources  ****/
 static const char T_INTRO[] = {
 #embed "texts/0_intro.txt"  
 , 0
 };
-
-/*** Room Definitions ****/
-typedef struct Exit {
-    const char *direction;
-    int to_room_id;
-} Exit;
-
-typedef struct Room {
-    int id;
-    const char *name;
-    const char *description;
-    struct Exit exits[MAX_EXIT_SIZE]; // North, East, South, West, Up, Down
-    bool (*cmd_handler)(const char *cmd);
-
-} Room;
-
-typedef struct Item {
-    int id;
-    const char *name;
-    const char *description;
-    int location_room_id; // -1 if carried by player, -2 if not in game
-    const char *alias[10];
-} Item;
 
 Item items [] = {
     {0, "Wrench", "A sturdy wrench.", ITEM_NOT_IN_GAME, {"tool"}},
     {1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}}
 };
 
-
-/**** Room Handlers ****/
-bool rh_crew_quarters(const char *cmd) {
-    #ifdef DEBUG
-    printf("DEBUG: In Crew Quarters room handler with command: %s\n", cmd);
-    #endif
-
-    if(strncmp(cmd, "SLEEP", 5) == 0) {
-        typewriter_u8("You lie down on your bunk and close your eyes for a moment. You feel rested.\n", 30.0);
-        return true;
-    } else if(strncmp(cmd, "SEARCH BUNK", 9) == 0 || strncmp(cmd, "SEARCH BUNKS", 13) == 0) {
-        typewriter_u8("You search your bunk and find a wrench tucked under the pillow.\n", 30.0);
-        items[0].location_room_id = ITEM_CARRIED;
-        return true;
-    } else if(strncmp(cmd, "SEARCH", 6) == 0) {
-        if(cmd[6] == 0) typewriter_u8("Where do you want to search?\n", 30.0);
-        else typewriter_u8("You cannot search there.\n", 30.0);
-        return true;
-    }
-    return false;
-}
-
 /**** Game Globals ****/
-Room map [] = {
-    {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}, rh_crew_quarters},
-    {1, "Hallway", "You are in a long hallway.", {{"WEST", 0}, {"SOUTH", 2}}},
-    {2, "Engine Room", "You are in the engine room.", {{"NORTH", 1}}}
+Room *map[] = {
+    &crew_quarters_room,
+    &hallway_room,
+    &engine_room
 };
 
 unsigned int position = 0; // Starting in Crew Quarters
@@ -134,15 +87,15 @@ void to_uppercase(char *str) {
 }
 
 Room* current_room() {
-    return &map[position];
+    return map[position];
 }
 
 bool is_direction_in_current_room(const char *dir) {
     #ifdef DEBUG
-    printf("DEBUG: Checking if direction '%s' is valid in room ID %d\n", dir, map[position].id);
+    printf("DEBUG: Checking if direction '%s' is valid in room ID %d\n", dir, map[position]->id);
     #endif
 
-    Room *current_room = &map[position];
+    Room *current_room = map[position];
     Exit *exits = current_room->exits;
     
     for(int i=0; i < MAX_EXIT_SIZE; ++i) {
@@ -158,13 +111,13 @@ bool is_direction_in_current_room(const char *dir) {
     }
 
     #ifdef DEBUG
-    printf("DEBUG: Direction '%s' is NOT valid in room ID %d\n", dir, map[position].id);
+    printf("DEBUG: Direction '%s' is NOT valid in room ID %d\n", dir, map[position]->id);
     #endif
     return false;
 }
 
 void move_player_in_direction(const char *dir) {
-    Room *current_room = &map[position];
+    Room *current_room = map[position];
     Exit *exits = current_room->exits;
     for(int i=0; i < MAX_EXIT_SIZE; ++i) {
         if (exits[i].direction == NULL) continue;
@@ -174,7 +127,7 @@ void move_player_in_direction(const char *dir) {
         to_uppercase(cpy_exit_dir);
         if (strcmp(cpy_dir, cpy_exit_dir) == 0) {
             position = exits[i].to_room_id;
-            Room *new_room = &map[position];
+            Room *new_room = map[position];
             char buf[1024];
             snprintf(buf, sizeof(buf), "You move %s to the %s.\n", exits[i].direction, new_room->name);
             typewriter_u8(buf, output_speed_regular);
@@ -185,7 +138,7 @@ void move_player_in_direction(const char *dir) {
 }
 
 void show_room_description() {
-    Room *current_room = &map[position];
+    Room *current_room = map[position];
     char buf[2048];
     snprintf(buf, sizeof(buf), "%s\n\n%s\n", current_room->name, current_room->description);
     typewriter_u8(buf, output_speed_regular);
@@ -258,7 +211,7 @@ void take_item(char *item_name) {
     #ifdef DEBUG
     printf("DEBUG: Attempting to take item '%s'\n", item_name);
     #endif
-    Room *current_room = &map[position];
+    Room *current_room = map[position];
     bool found_item = false;
     for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
         #ifdef DEBUG
@@ -316,7 +269,7 @@ void drop_item(const char *item_name) {
         item_in_inv_upper[sizeof(item_in_inv_upper) - 1] = '\0';
         to_uppercase(item_in_inv_upper);
         if (items[i].location_room_id == ITEM_CARRIED && item_has_name(&items[i], item_name_upper)) {
-            items[i].location_room_id = map[position].id;
+            items[i].location_room_id = map[position]->id;
             char buf[256];
             snprintf(buf, sizeof(buf), "You drop the %s.\n", items[i].name);
             typewriter_u8(buf, output_speed_regular);

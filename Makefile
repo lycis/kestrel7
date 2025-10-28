@@ -1,6 +1,6 @@
 CC      := cc
 CFLAGS  := -std=c23 -Wall -O2
-OBJS    := main.o
+OBJS    := main.o rooms/crew_quarters.o rooms/hallway.o rooms/engine_room.o
 NAME    := kestrel7
 
 all: clean main
