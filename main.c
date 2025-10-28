@@ -14,6 +14,7 @@
 
 /**** Prototypes ****/
 void parse_and_execute_command(const char *cmd);
+void typewriter_u8(const char *u8, double cps);
 
 /**** Resources  ****/
 static const char T_INTRO[] = {
@@ -44,11 +45,30 @@ typedef struct Item {
     const char *alias[10];
 } Item;
 
+Item items [] = {
+    {0, "Wrench", "A sturdy wrench.", ITEM_NOT_IN_GAME, {"tool"}},
+    {1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}}
+};
+
+
 /**** Room Handlers ****/
 bool rh_crew_quarters(const char *cmd) {
     #ifdef DEBUG
     printf("DEBUG: In Crew Quarters room handler with command: %s\n", cmd);
     #endif
+
+    if(strncmp(cmd, "SLEEP", 5) == 0) {
+        typewriter_u8("You lie down on your bunk and close your eyes for a moment. You feel rested.\n", 30.0);
+        return true;
+    } else if(strncmp(cmd, "SEARCH BUNK", 9) == 0 || strncmp(cmd, "SEARCH BUNKS", 13) == 0) {
+        typewriter_u8("You search your bunk and find a wrench tucked under the pillow.\n", 30.0);
+        items[0].location_room_id = ITEM_CARRIED;
+        return true;
+    } else if(strncmp(cmd, "SEARCH", 6) == 0) {
+        if(cmd[6] == 0) typewriter_u8("Where do you want to search?\n", 30.0);
+        else typewriter_u8("You cannot search there.\n", 30.0);
+        return true;
+    }
     return false;
 }
 
@@ -62,11 +82,6 @@ Room map [] = {
 unsigned int position = 0; // Starting in Crew Quarters
 
 double output_speed_regular = 30.0; // by default we print at 30 characters per second
-
-Item items [] = {
-    {0, "Wrench", "A sturdy wrench.", 0, {"tool"}},
-    {1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}}
-};
 
 /**** Helper Functions ****/
 static void sleep_ms(int ms) { usleep(ms * 1000); }
