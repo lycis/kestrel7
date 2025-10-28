@@ -38,6 +38,7 @@ typedef struct Item {
     const char *name;
     const char *description;
     int location_room_id; // -1 if carried by player, -2 if not in game
+    const char *alias[10];
 } Item;
 
 /**** Game Globals ****/
@@ -52,8 +53,8 @@ unsigned int position = 0; // Starting in Crew Quarters
 double output_speed_regular = 30.0; // by default we print at 30 characters per second
 
 Item items [] = {
-    {0, "Wrench", "A sturdy wrench.", 0},
-    {1, "Keycard", "A keycard with access to restricted areas.", 1}
+    {0, "Wrench", "A sturdy wrench.", 0, {"tool"}},
+    {1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}}
 };
 
 /**** Helper Functions ****/
@@ -198,6 +199,28 @@ void show_room_description() {
     typewriter_u8(exits_buf, output_speed_regular);
 }
 
+bool item_has_name(Item *item, const char *name) {
+    char item_name_upper[256];
+    strncpy(item_name_upper, item->name, sizeof(item_name_upper) - 1);
+    item_name_upper[sizeof(item_name_upper) - 1] = '\0';
+    to_uppercase(item_name_upper);
+    if (strcmp(item_name_upper, name) == 0) {
+        return true;
+    }
+    // check aliases
+    for (size_t i = 0; i < 10; ++i) {
+        if (item->alias[i] == NULL) continue;
+        char alias_upper[256];
+        strncpy(alias_upper, item->alias[i], sizeof(alias_upper) - 1);
+        alias_upper[sizeof(alias_upper) - 1] = '\0';
+        to_uppercase(alias_upper);
+        if (strcmp(alias_upper, name) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void take_item(char *item_name) {
     if (item_name[strlen(item_name) - 1] == '\n') {
         item_name[strlen(item_name) - 1] = '\0'; // remove newline
@@ -211,22 +234,13 @@ void take_item(char *item_name) {
         #ifdef DEBUG
         printf("DEBUG: Checking item '%s' in room ID %d\n", items[i].name, items[i].location_room_id);
         #endif
-        if (items[i].location_room_id == current_room->id) {
-            char item_name_upper[256];
-            strncpy(item_name_upper, items[i].name, sizeof(item_name_upper) - 1);
-            item_name_upper[sizeof(item_name_upper) - 1] = '\0';
-            to_uppercase(item_name_upper);
-            #ifdef DEBUG
-            printf("DEBUG: Comparing '%s' with '%s'\n", item_name_upper, item_name);
-            #endif
-            if (strcmp(item_name_upper, item_name) == 0) {
-                items[i].location_room_id = ITEM_CARRIED;
-                char buf[256];
-                snprintf(buf, sizeof(buf), "You take the %s.\n", items[i].name);
-                typewriter_u8(buf, output_speed_regular);
-                found_item = true;
-                break;
-            }
+        if (items[i].location_room_id == current_room->id && item_has_name(&items[i], item_name)) {
+            items[i].location_room_id = ITEM_CARRIED;
+            char buf[256];
+            snprintf(buf, sizeof(buf), "You take the %s.\n", items[i].name);
+            typewriter_u8(buf, output_speed_regular);
+            found_item = true;
+            break;
         }
     }
     if (!found_item) {
@@ -271,18 +285,13 @@ void drop_item(const char *item_name) {
         strncpy(item_in_inv_upper, items[i].name, sizeof(item_in_inv_upper) - 1);
         item_in_inv_upper[sizeof(item_in_inv_upper) - 1] = '\0';
         to_uppercase(item_in_inv_upper);
-        if (items[i].location_room_id == ITEM_CARRIED) {
-            #ifdef DEBUG
-            printf("DEBUG: Comparing '%s' with '%s'\n", item_in_inv_upper, item_name_upper);
-            #endif
-            if (strcmp(item_in_inv_upper, item_name_upper) == 0) {
-                items[i].location_room_id = map[position].id;
-                char buf[256];
-                snprintf(buf, sizeof(buf), "You drop the %s.\n", items[i].name);
-                typewriter_u8(buf, output_speed_regular);
-                found_item = true;
-                break;
-            }
+        if (items[i].location_room_id == ITEM_CARRIED && item_has_name(&items[i], item_name_upper)) {
+            items[i].location_room_id = map[position].id;
+            char buf[256];
+            snprintf(buf, sizeof(buf), "You drop the %s.\n", items[i].name);
+            typewriter_u8(buf, output_speed_regular);
+            found_item = true;
+            break;
         }
     }
     if (!found_item) {
