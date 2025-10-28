@@ -26,11 +26,14 @@ typedef struct Exit {
     const char *direction;
     int to_room_id;
 } Exit;
+
 typedef struct Room {
     int id;
     const char *name;
     const char *description;
     struct Exit exits[MAX_EXIT_SIZE]; // North, East, South, West, Up, Down
+    bool (*cmd_handler)(const char *cmd);
+
 } Room;
 
 typedef struct Item {
@@ -41,9 +44,17 @@ typedef struct Item {
     const char *alias[10];
 } Item;
 
+/**** Room Handlers ****/
+bool rh_crew_quarters(const char *cmd) {
+    #ifdef DEBUG
+    printf("DEBUG: In Crew Quarters room handler with command: %s\n", cmd);
+    #endif
+    return false;
+}
+
 /**** Game Globals ****/
 Room map [] = {
-    {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}},
+    {0, "Crew Quarters", "You are in the crew quarters.", {{"EAST", 1}}, rh_crew_quarters},
     {1, "Hallway", "You are in a long hallway.", {{"WEST", 0}, {"SOUTH", 2}}},
     {2, "Engine Room", "You are in the engine room.", {{"NORTH", 1}}}
 };
@@ -105,6 +116,10 @@ void to_uppercase(char *str) {
             *str = *str - ('a' - 'A');
         }
     }
+}
+
+Room* current_room() {
+    return &map[position];
 }
 
 bool is_direction_in_current_room(const char *dir) {
@@ -385,7 +400,11 @@ void parse_and_execute_command(const char *cmd) {
     if (is_direction_in_current_room(cmd_copy)) {
         move_player_in_direction(cmd_copy);
         return;
-    } 
+    }
+
+    if(current_room()->cmd_handler != NULL) {
+        if(current_room()->cmd_handler(cmd_copy)) return;
+    }
     
     typewriter_u8("Unknown command.\n", output_speed_regular);
 }
