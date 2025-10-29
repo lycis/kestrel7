@@ -1,5 +1,6 @@
 #include "items.h"
 #include "utils.h"
+#include "rooms.h"
 #include <string.h>
 #include <stdio.h>
 

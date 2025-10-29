@@ -1,0 +1,15 @@
+#ifndef _ROOMS_H_
+#define _ROOMS_H_
+#include "game.h"
+
+#define MAX_ROOMS_IN_GAME 1024
+
+Room *map[MAX_ROOMS_IN_GAME];
+extern unsigned int position;
+
+void load_rooms();
+bool is_direction_in_current_room(const char *dir);
+void show_room_description();
+void move_player_in_direction(const char *dir);
+
+#endif

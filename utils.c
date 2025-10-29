@@ -4,6 +4,7 @@
 #include <wchar.h>
 #include <wchar.h>   // mbrtowc, mbstate_t
 #include <unistd.h>  // usleep
+#include "rooms.h"
 
 void add_detail_to_room(Room *room, Detail detail) {
     for (int i = 0; i < MAX_DETAIL_KEYS; ++i) {
