@@ -39,6 +39,6 @@ typedef struct Item {
 
 extern Item items[];
 
-void typewriter_u8(const char *u8);
+void typewriter(const char *u8);
 
 #endif  // GAME_H

@@ -15,15 +15,15 @@ bool rh_crew_quarters(const char *cmd) {
 #endif
 
     if (strncmp(cmd, "SLEEP", 5) == 0) {
-        typewriter_u8("You lie down on your bunk and close your eyes for a moment. You feel rested.\n");
+        typewriter("You lie down on your bunk and close your eyes for a moment. You feel rested.\n");
         return true;
     } else if (strncmp(cmd, "SEARCH BUNK", 9) == 0 || strncmp(cmd, "SEARCH BUNKS", 13) == 0) {
-        typewriter_u8("You search your bunk and find a wrench tucked under the pillow.\n");
+        typewriter("You search your bunk and find a wrench tucked under the pillow.\n");
         items[IID_WRENCH].location_room_id = ITEM_CARRIED;
         return true;
     } else if (strncmp(cmd, "SEARCH", 6) == 0) {
-        if (cmd[6] == 0) typewriter_u8("Where do you want to search?\n");
-        else typewriter_u8("You cannot search there.\n");
+        if (cmd[6] == 0) typewriter("Where do you want to search?\n");
+        else typewriter("You cannot search there.\n");
         return true;
     }
     return false;

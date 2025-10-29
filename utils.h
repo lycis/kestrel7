@@ -8,7 +8,7 @@ extern Room *map[];
 double output_speed_regular;
 
 void to_uppercase(char *str);
-void typewriter_u8(const char *u8);
+void typewriter(const char *u8);
 Room* current_room();
 
 #endif
