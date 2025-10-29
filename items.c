@@ -13,8 +13,8 @@ void load_items() {
     for(int i = 0; i < MAX_ITEMS_IN_GAME; ++i) {
         items[i] = (Item){.id = -1}; // mark all items as not in game
     }
-    items[0] = (Item){0, "Wrench", "A sturdy wrench.", ITEM_NOT_IN_GAME, {"tool"}};
-    items[1] = (Item){1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}};
+    items[IID_WRENCH] = (Item){0, "Wrench", "A sturdy wrench.", ITEM_NOT_IN_GAME, {"tool"}};
+    items[IID_KEYCARD] = (Item){1, "Keycard", "A keycard with access to restricted areas.", RID_HALLWAY, {"card", "access card"}};
 }
 
 bool item_has_name(Item *item, const char *name) {

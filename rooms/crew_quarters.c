@@ -9,6 +9,7 @@ extern double output_speed_regular;
 
 #include "crew_quarters.h"
 #include "../rooms.h"
+#include "../items.h"
 
 bool rh_crew_quarters(const char *cmd) {
 #ifdef DEBUG
@@ -20,7 +21,7 @@ bool rh_crew_quarters(const char *cmd) {
         return true;
     } else if (strncmp(cmd, "SEARCH BUNK", 9) == 0 || strncmp(cmd, "SEARCH BUNKS", 13) == 0) {
         typewriter_u8("You search your bunk and find a wrench tucked under the pillow.\n", output_speed_regular);
-        items[0].location_room_id = ITEM_CARRIED;
+        items[IID_WRENCH].location_room_id = ITEM_CARRIED;
         return true;
     } else if (strncmp(cmd, "SEARCH", 6) == 0) {
         if (cmd[6] == 0) typewriter_u8("Where do you want to search?\n", output_speed_regular);

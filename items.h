@@ -11,5 +11,10 @@ void take_item(char *item_name);
 void load_items();
 void drop_item(const char *item_name);
 
+enum ItemIDs {
+    IID_WRENCH,
+    IID_KEYCARD,
+};
+
 
 #endif
