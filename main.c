@@ -52,8 +52,8 @@ int main(int argc, char *argv[]) {
     #ifdef DEBUG
     strcat(buf, "DEBUG MODE ENABLED\n\n");
     #endif
-    typewriter_u8(buf, output_speed_regular);
-    typewriter_u8(T_INTRO, output_speed_regular);
+    typewriter_u8(buf);
+    typewriter_u8(T_INTRO);
 
     do {
         printf("\n> ");

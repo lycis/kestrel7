@@ -34,8 +34,9 @@ static bool is_space_byte(char b) {
 }
 
 
-void typewriter_u8(const char *u8, double cps) {
-    if (cps <= 0) cps = output_speed_regular;                // code points per second
+void typewriter_u8(const char *u8) {
+    double cps = output_speed_regular;                // code points per second
+    if (cps <= 0) cps = 40.0;
     int base_ms = (int)(1000.0 / cps);
 
     setvbuf(stdout, NULL, _IONBF, 0);        // snappy output

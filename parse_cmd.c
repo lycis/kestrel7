@@ -24,7 +24,7 @@ void show_inventory() {
         } else {
             strncat(inv_buf, "\n", sizeof(inv_buf) - strlen(inv_buf) - 1);
         }
-        typewriter_u8(inv_buf, output_speed_regular);
+        typewriter_u8(inv_buf);
 }
 
 bool examine_item(const char *item_name) {
@@ -33,7 +33,7 @@ bool examine_item(const char *item_name) {
         if (items[i].location_room_id == ITEM_CARRIED && item_has_name(&items[i], item_name)) {
             char buf[1024];
             snprintf(buf, sizeof(buf), "%s\n", items[i].description);
-            typewriter_u8(buf, output_speed_regular);
+            typewriter_u8(buf);
             return true;
         }
     }
@@ -49,7 +49,7 @@ bool examine_room_detail(const char *detail_key) {
             if (strcmp(detail->keys[k], detail_key) == 0) {
                 char buf[1024];
                 snprintf(buf, sizeof(buf), "%s\n", detail->description);
-                typewriter_u8(buf, output_speed_regular);
+                typewriter_u8(buf);
                 return true;
             }
         }
@@ -77,10 +77,10 @@ void parse_and_execute_command(const char *cmd) {
             "  TAKE <item>      - Take an item\n"
             "  DROP <item>      - Drop an item\n"
             "  E(X)AMINE <item> - Examine an item)\n";
-        typewriter_u8(help_text, 40.0);
+        typewriter_u8(help_text);
         return;
     } else if (strcmp(cmd_copy, "EXIT\n") == 0) {
-        typewriter_u8("Exiting program. Goodbye!\n", output_speed_regular);
+        typewriter_u8("Exiting program. Goodbye!\n");
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
         #ifdef DEBUG
@@ -117,7 +117,7 @@ void parse_and_execute_command(const char *cmd) {
         found_item = examine_item(item_name);
         if (!found_item) {
             found_item = examine_room_detail(item_name);
-            if(!found_item) typewriter_u8("You don't see that here or in your inventory.\n", output_speed_regular);
+            if(!found_item) typewriter_u8("You don't see that here or in your inventory.\n");
         }
         return;
     }
@@ -143,5 +143,5 @@ void parse_and_execute_command(const char *cmd) {
         if(current_room()->cmd_handler(cmd_copy)) return;
     }
     
-    typewriter_u8("Unknown command.\n", output_speed_regular);
+    typewriter_u8("Unknown command.\n");
 }

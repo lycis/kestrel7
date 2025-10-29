@@ -69,7 +69,7 @@ void move_player_in_direction(const char *dir) {
             Room *new_room = map[position];
             char buf[1024];
             snprintf(buf, sizeof(buf), "You move %s to the %s.\n", exits[i].direction, new_room->name);
-            typewriter_u8(buf, output_speed_regular);
+            typewriter_u8(buf);
             parse_and_execute_command("LOOK\n");
             return;
         }
@@ -84,7 +84,7 @@ void show_room_description() {
     Room *current_room = map[position];
     char buf[2048];
     snprintf(buf, sizeof(buf), "%s\n\n%s\n", current_room->name, current_room->description);
-    typewriter_u8(buf, output_speed_regular);
+    typewriter_u8(buf);
 
     // show items in the room
     char items_buf[256] = "You see: ";
@@ -104,7 +104,7 @@ void show_room_description() {
     }
     if (!first_item) {
         strncat(items_buf, "\n", sizeof(items_buf) - strlen(items_buf) - 1);
-        typewriter_u8(items_buf, output_speed_regular);
+        typewriter_u8(items_buf);
     }
 
     // show exits
@@ -123,7 +123,7 @@ void show_room_description() {
         first = false; 
     }
     strncat(exits_buf, "\n", sizeof(exits_buf) - strlen(exits_buf) - 1);
-    typewriter_u8(exits_buf, output_speed_regular);
+    typewriter_u8(exits_buf);
 }
 
 void add_detail(Room *room, Detail detail) {

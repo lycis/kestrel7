@@ -56,13 +56,13 @@ void take_item(char *item_name) {
             items[i].location_room_id = ITEM_CARRIED;
             char buf[256];
             snprintf(buf, sizeof(buf), "You take the %s.\n", items[i].name);
-            typewriter_u8(buf, output_speed_regular);
+            typewriter_u8(buf);
             found_item = true;
             break;
         }
     }
     if (!found_item) {
-        typewriter_u8("There is no such item here.\n", output_speed_regular);
+        typewriter_u8("There is no such item here.\n");
     }
 }
 
@@ -87,12 +87,12 @@ void drop_item(const char *item_name) {
             items[i].location_room_id = map[position]->id;
             char buf[256];
             snprintf(buf, sizeof(buf), "You drop the %s.\n", items[i].name);
-            typewriter_u8(buf, output_speed_regular);
+            typewriter_u8(buf);
             found_item = true;
             break;
         }
     }
     if (!found_item) {
-        typewriter_u8("You are not carrying that item.\n", output_speed_regular);
+        typewriter_u8("You are not carrying that item.\n");
     }
 }
