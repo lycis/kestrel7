@@ -8,6 +8,7 @@ extern double output_speed_regular;
 #endif
 
 #include "crew_quarters.h"
+#include "../rooms.h"
 
 bool rh_crew_quarters(const char *cmd) {
 #ifdef DEBUG
@@ -34,18 +35,21 @@ static const char ROOM_DESCR[] = {
 , 0
 };
 
+Room* create_crew_quarters_room() {
+    Room *room = (Room *)malloc(sizeof(Room));
+    room->id = 0;
+    room->name = "Crew Quarters";
+    room->description = ROOM_DESCR;
+    room->exits[0] = (Exit){.direction = "EAST", .to_room_id = 1};
+    for (int i = 1; i < MAX_EXIT_SIZE; ++i) {
+        room->exits[i] = (Exit){0};
+    }
+    room->cmd_handler = rh_crew_quarters;
 
-Room crew_quarters_room = {
-    .id = 0,
-    .name = "Crew Quarters",
-    .description = ROOM_DESCR,
-    .exits = {
-        {.direction = "EAST", .to_room_id = 1},
-        {0},
-        {0},
-        {0},
-        {0},
-        {0},
-    },
-    .cmd_handler = rh_crew_quarters,
-};
+    add_detail(room, (Detail){
+        .keys = {"BUNK", "BUNKS", "BED", "BEDROOM"},
+        .key_count = 4,
+        .description = "Your bunk is a small but comfortable sleeping area with a thin mattress, a pillow, and a blanket. It's neatly made."
+    });
+    return room;
+}

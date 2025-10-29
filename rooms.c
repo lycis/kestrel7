@@ -15,7 +15,7 @@ void load_rooms() {
     for(int i = 0; i < MAX_ROOMS_IN_GAME; ++i) {
         map[i] = nullptr; // mark all rooms as empty
     }
-    map[0] = &crew_quarters_room;
+    map[0] = create_crew_quarters_room();
     map[1] = &hallway_room;
     map[2] = &engine_room;
 
@@ -124,4 +124,13 @@ void show_room_description() {
     }
     strncat(exits_buf, "\n", sizeof(exits_buf) - strlen(exits_buf) - 1);
     typewriter_u8(exits_buf, output_speed_regular);
+}
+
+void add_detail(Room *room, Detail detail) {
+    for (int i = 0; i < MAX_DETAIL_KEYS; ++i) {
+        if (room->details[i].key_count == 0) {
+            room->details[i] = detail;
+            return;
+        }
+    }
 }

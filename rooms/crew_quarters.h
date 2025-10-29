@@ -4,7 +4,5 @@
 #include "../game.h"
 
 bool rh_crew_quarters(const char *cmd);
-
-extern Room crew_quarters_room;
-
+Room* create_crew_quarters_room();
 #endif  // ROOMS_CREW_QUARTERS_H

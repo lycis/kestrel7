@@ -11,5 +11,6 @@ void load_rooms();
 bool is_direction_in_current_room(const char *dir);
 void show_room_description();
 void move_player_in_direction(const char *dir);
+void add_detail(Room *room, Detail detail);
 
 #endif

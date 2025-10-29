@@ -27,6 +27,36 @@ void show_inventory() {
         typewriter_u8(inv_buf, output_speed_regular);
 }
 
+bool examine_item(const char *item_name) {
+    // check inventory first
+    for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
+        if (items[i].location_room_id == ITEM_CARRIED && item_has_name(&items[i], item_name)) {
+            char buf[1024];
+            snprintf(buf, sizeof(buf), "%s\n", items[i].description);
+            typewriter_u8(buf, output_speed_regular);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool examine_room_detail(const char *detail_key) {
+    Room *current_room = map[position];
+    for (int i = 0; i < MAX_DETAILS_PER_ROOM; ++i) {
+        Detail *detail = &current_room->details[i];
+        if (detail->key_count == 0) continue; // empty detail slot
+        for (int k = 0; k < detail->key_count; ++k) {
+            if (strcmp(detail->keys[k], detail_key) == 0) {
+                char buf[1024];
+                snprintf(buf, sizeof(buf), "%s\n", detail->description);
+                typewriter_u8(buf, output_speed_regular);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void parse_and_execute_command(const char *cmd) {
     char cmd_copy[1024];
     strncpy(cmd_copy, cmd, sizeof(cmd_copy) - 1);
@@ -84,24 +114,10 @@ void parse_and_execute_command(const char *cmd) {
         }
         to_uppercase(item_name);
         bool found_item = false;
-        for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
-            char item_in_inv_upper[256];
-            strncpy(item_in_inv_upper, items[i].name, sizeof(item_in_inv_upper) - 1);
-            item_in_inv_upper[sizeof(item_in_inv_upper) - 1] = '\0';
-            to_uppercase(item_in_inv_upper);
-            #ifdef DEBUG
-            printf("DEBUG: Examining item '%s' (looking for '%s')\n", item_in_inv_upper, item_name);
-            #endif
-            if (strcmp(item_in_inv_upper, item_name) == 0) {
-                char buf[1024];
-                snprintf(buf, sizeof(buf), "%s\n", items[i].description);
-                typewriter_u8(buf, output_speed_regular);
-                found_item = true;
-                break;
-            }
-        }
+        found_item = examine_item(item_name);
         if (!found_item) {
-            typewriter_u8("You don't see that item here or in your inventory.\n", output_speed_regular);
+            found_item = examine_room_detail(item_name);
+            if(!found_item) typewriter_u8("You don't see that here or in your inventory.\n", output_speed_regular);
         }
         return;
     }
