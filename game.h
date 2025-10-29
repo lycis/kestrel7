@@ -6,17 +6,26 @@
 #define MAX_EXIT_SIZE 6
 #define ITEM_CARRIED -1
 #define ITEM_NOT_IN_GAME -2
+#define MAX_DETAIL_KEYS 10
+#define MAX_DETAILS_PER_ROOM 1024
 
 typedef struct Exit {
     const char *direction;
     int to_room_id;
 } Exit;
 
+typedef struct Detail {
+    const char *keys[MAX_DETAIL_KEYS];
+    int key_count;
+    const char *description;
+} Detail;
+
 typedef struct Room {
     int id;
     const char *name;
     const char *description;
     Exit exits[MAX_EXIT_SIZE];  // North, East, South, West, Up, Down
+    Detail details[MAX_DETAILS_PER_ROOM];
     bool (*cmd_handler)(const char *cmd);
 } Room;
 
