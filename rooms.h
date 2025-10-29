@@ -4,6 +4,12 @@
 
 #define MAX_ROOMS_IN_GAME 1024
 
+enum RoomIDs {
+    RID_CREW_QUARTERS,
+    RID_HALLWAY,
+    RID_ENGINE_ROOM,
+};
+
 Room *map[MAX_ROOMS_IN_GAME];
 extern unsigned int position;
 

@@ -9,15 +9,15 @@
 #include "rooms/hallway.h"
 #include "parse_cmd.h"
 
-unsigned int position = 0; // Starting in Crew Quarters
+unsigned int position = RID_CREW_QUARTERS; // Starting in Crew Quarters
 
 void load_rooms() {
     for(int i = 0; i < MAX_ROOMS_IN_GAME; ++i) {
         map[i] = nullptr; // mark all rooms as empty
     }
-    map[0] = create_crew_quarters_room();
-    map[1] = &hallway_room;
-    map[2] = &engine_room;
+    map[RID_CREW_QUARTERS] = create_crew_quarters_room();
+    map[RID_HALLWAY] = &hallway_room;
+    map[RID_ENGINE_ROOM] = &engine_room;
 
     #ifdef DEBUG
     printf("DEBUG: Rooms loaded into map array\n");
