@@ -63,9 +63,7 @@ void parse_and_execute_command(const char *cmd) {
     cmd_copy[sizeof(cmd_copy) - 1] = '\0';
     to_uppercase(cmd_copy);
 
-    #ifdef DEBUG 
-    printf("DEBUG: Received command: '%s'\n", cmd_copy);
-    #endif
+    debug_print("DEBUG: Received command: '%s'\n", cmd_copy);
 
     if (strcmp(cmd_copy, "HELP\n") == 0) {
         const char *help_text = 
@@ -83,9 +81,7 @@ void parse_and_execute_command(const char *cmd) {
         typewriter("Exiting program. Goodbye!\n");
         exit(0);
     } else if (strcmp(cmd_copy, "LOOK\n") == 0) {
-        #ifdef DEBUG
-        printf("DEBUG: Executing LOOK command\n");
-        #endif
+        debug_print("DEBUG: Executing LOOK command\n");
         show_room_description();
         return;
     } else if (strcmp(cmd_copy, "TAKE ") == 0 || strncmp(cmd_copy, "TAKE ", 5) == 0) {

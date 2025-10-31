@@ -1,18 +1,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef DEBUG
-#include <stdio.h>
-#endif
-
 #include "crew_quarters.h"
 #include "../rooms.h"
 #include "../items.h"
+#include "../utils.h"
 
 bool rh_crew_quarters(const char *cmd) {
-#ifdef DEBUG
-    printf("DEBUG: In Crew Quarters room handler with command: %s\n", cmd);
-#endif
+    debug_print("DEBUG: In Crew Quarters room handler with command: %s\n", cmd);
 
     if (strncmp(cmd, "SLEEP", 5) == 0) {
         typewriter("You lie down on your bunk and close your eyes for a moment. You feel rested.\n");

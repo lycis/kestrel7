@@ -1,10 +1,13 @@
 #include "utils.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdarg.h>
 #include <wchar.h>
 #include <wchar.h>   // mbrtowc, mbstate_t
 #include <unistd.h>  // usleep
 #include "rooms.h"
+
+bool debug_enabled = false;
 
 void add_detail_to_room(Room *room, Detail detail) {
     for (int i = 0; i < MAX_DETAIL_KEYS; ++i) {
@@ -33,6 +36,13 @@ static bool is_space_byte(char b) {
     return b == ' ' || b == '\t';
 }
 
+void debug_print(const char *fmt, ...) {
+    if (!debug_enabled) return;
+    va_list args;
+    va_start(args, fmt);
+    vprintf(fmt, args);
+    va_end(args);
+}
 
 void typewriter(const char *u8) {
     double cps = output_speed_regular;                // code points per second

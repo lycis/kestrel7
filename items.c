@@ -43,15 +43,11 @@ void take_item(char *item_name) {
     if (item_name[strlen(item_name) - 1] == '\n') {
         item_name[strlen(item_name) - 1] = '\0'; // remove newline
     }
-    #ifdef DEBUG
-    printf("DEBUG: Attempting to take item '%s'\n", item_name);
-    #endif
+    debug_print("DEBUG: Attempting to take item '%s'\n", item_name);
     Room *current_room = map[position];
     bool found_item = false;
     for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
-        #ifdef DEBUG
-        printf("DEBUG: Checking item '%s' in room ID %d\n", items[i].name, items[i].location_room_id);
-        #endif
+        debug_print("DEBUG: Checking item '%s' in room ID %d\n", items[i].name, items[i].location_room_id);
         if (items[i].location_room_id == current_room->id && item_has_name(&items[i], item_name)) {
             items[i].location_room_id = ITEM_CARRIED;
             char buf[256];
@@ -74,9 +70,7 @@ void drop_item(const char *item_name) {
         item_name_upper[strlen(item_name_upper) - 1] = '\0'; // remove newline
     }
     to_uppercase(item_name_upper);
-    #ifdef DEBUG
-    printf("DEBUG: Attempting to drop item '%s'\n", item_name_upper);
-    #endif
+    debug_print("DEBUG: Attempting to drop item '%s'\n", item_name_upper);
     bool found_item = false;
     for (size_t i = 0; i < sizeof(items)/sizeof(items[0]); ++i) {
         char item_in_inv_upper[256];

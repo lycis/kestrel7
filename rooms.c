@@ -19,20 +19,16 @@ void load_rooms() {
     map[RID_HALLWAY] = &hallway_room;
     map[RID_ENGINE_ROOM] = &engine_room;
 
-    #ifdef DEBUG
-    printf("DEBUG: Rooms loaded into map array\n");
+    debug_print("DEBUG: Rooms loaded into map array\n");
     for(int i = 0; i < MAX_ROOMS_IN_GAME; ++i) {
         if (map[i] != nullptr) {
-            printf("DEBUG: Room ID %d at map index %d\n", map[i]->id, i);
+            debug_print("DEBUG: Room ID %d at map index %d\n", map[i]->id, i);
         }
     }
-    #endif
 }
 
 bool is_direction_in_current_room(const char *dir) {
-    #ifdef DEBUG
-    printf("DEBUG: Checking if direction '%s' is valid in room ID %d\n", dir, map[position]->id);
-    #endif
+    debug_print("DEBUG: Checking if direction '%s' is valid in room ID %d\n", dir, map[position]->id);
 
     Room *current_room = map[position];
     Exit *exits = current_room->exits;
@@ -43,15 +39,11 @@ bool is_direction_in_current_room(const char *dir) {
         to_uppercase(cpy_dir);
         char *cpy_exit_dir = strdup(exits[i].direction);
         to_uppercase(cpy_exit_dir);
-        #ifdef DEBUG
-        printf("DEBUG: Comparing '%s' with exit direction '%s'\n", cpy_dir, cpy_exit_dir);
-        #endif
+        debug_print("DEBUG: Comparing '%s' with exit direction '%s'\n", cpy_dir, cpy_exit_dir);
         if (strcmp(cpy_dir, cpy_exit_dir) == 0) return true;
     }
 
-    #ifdef DEBUG
-    printf("DEBUG: Direction '%s' is NOT valid in room ID %d\n", dir, map[position]->id);
-    #endif
+    debug_print("DEBUG: Direction '%s' is NOT valid in room ID %d\n", dir, map[position]->id);
     return false;
 }
 
@@ -77,9 +69,7 @@ void move_player_in_direction(const char *dir) {
 }
 
 void show_room_description() {
-    #ifdef DEBUG 
-    printf("DEBUG: Showing description for room ID %d\n", map[position]->id);
-    #endif
+    debug_print("DEBUG: Showing description for room ID %d\n", map[position]->id);
 
     Room *current_room = map[position];
     char buf[2048];
@@ -89,9 +79,7 @@ void show_room_description() {
     // show items in the room
     char items_buf[256] = "You see: ";
     bool first_item = true;
-    #ifdef DEBUG
-    printf("DEBUG: Listing items in room ID %d\n", current_room->id);
-    #endif
+    debug_print("DEBUG: Listing items in room ID %d\n", current_room->id);
     for (size_t i = 0; i < MAX_ITEMS_IN_GAME; ++i) {
         if(items[i].id < 0) continue;
         if (items[i].location_room_id == current_room->id) {
@@ -111,9 +99,7 @@ void show_room_description() {
     Exit *exits = current_room->exits;
     char exits_buf[256] = "Exits: ";
     bool first = true;
-    #ifdef DEBUG
-    printf("DEBUG: Listing exits for room ID %d\n", current_room->id);
-    #endif
+    debug_print("DEBUG: Listing exits for room ID %d\n", current_room->id);
     for(int i=0; i < MAX_EXIT_SIZE; ++i) {
         if (exits[i].direction == NULL) continue;
         if (!first) {

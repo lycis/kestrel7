@@ -26,9 +26,13 @@ void parse_args(int argc, char *argv[]) {
             output_speed_regular = atof(argv[i + 1]);
             printf("Output Speed set to %f\n", output_speed_regular);
             i++; // skip next arg
+        } else if (strcmp(argv[i], "--debug") == 0) {
+            debug_enabled = true;
+            debug_print("DEBUG: Debug mode enabled via command line\n");
         } else if(strcmp(argv[i], "--help") == 0) {
             printf("Kestral-7 Help:\n");
             printf("  --speed <cps>   Set output speed in characters per second\n");
+            printf("  --debug         Enable debug logging\n");
             printf("  --help          Show this help message\n");
             exit(0);
         }
@@ -49,9 +53,9 @@ int main(int argc, char *argv[]) {
     load_rooms();
 
     sprintf(buf, "Kestral-7 %s\n\n", VERSION);
-    #ifdef DEBUG
-    strcat(buf, "DEBUG MODE ENABLED\n\n");
-    #endif
+    if (debug_enabled) {
+        strcat(buf, "DEBUG MODE ENABLED\n\n");
+    }
     typewriter(buf);
     typewriter(T_INTRO);
 
