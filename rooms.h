@@ -10,7 +10,7 @@ enum RoomIDs {
     RID_ENGINE_ROOM,
 };
 
-Room *map[MAX_ROOMS_IN_GAME];
+extern Room *map[MAX_ROOMS_IN_GAME];
 extern unsigned int position;
 
 void load_rooms();

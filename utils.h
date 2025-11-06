@@ -5,7 +5,7 @@
 extern Item items[];
 extern Room *map[];
 //extern unsigned int position;
-double output_speed_regular;
+extern double output_speed_regular;
 extern bool debug_enabled;
 
 void to_uppercase(char *str);

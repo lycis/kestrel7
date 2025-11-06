@@ -10,6 +10,8 @@
 #include "parse_cmd.h"
 
 unsigned int position = RID_CREW_QUARTERS; // Starting in Crew Quarters
+Room *map[MAX_ROOMS_IN_GAME];
+
 
 void load_rooms() {
     for(int i = 0; i < MAX_ROOMS_IN_GAME; ++i) {

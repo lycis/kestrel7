@@ -8,6 +8,7 @@
 #include "rooms.h"
 
 bool debug_enabled = false;
+double output_speed_regular;
 
 void add_detail_to_room(Room *room, Detail detail) {
     for (int i = 0; i < MAX_DETAIL_KEYS; ++i) {

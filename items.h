@@ -4,7 +4,7 @@
 
 #define MAX_ITEMS_IN_GAME 1024
 
-Item items[MAX_ITEMS_IN_GAME];
+extern Item items[MAX_ITEMS_IN_GAME];
 
 bool item_has_name(Item *item, const char *name);
 void take_item(char *item_name);

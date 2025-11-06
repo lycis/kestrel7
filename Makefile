@@ -1,5 +1,5 @@
-CC      := cc
-CFLAGS  := -std=c23 -Wall -O2
+CC      := gcc
+CFLAGS  := -std=gnu23 -Wall -O2
 OBJS    := main.o rooms/crew_quarters.o rooms/hallway.o rooms/engine_room.o utils.o items.o rooms.o parse_cmd.o
 NAME    := kestrel7
 TEST_BIN := tests/kestrel7_tests

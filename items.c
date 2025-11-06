@@ -9,6 +9,8 @@
     {1, "Keycard", "A keycard with access to restricted areas.", 1, {"card", "access card"}}
 };*/
 
+Item items[MAX_ITEMS_IN_GAME];
+
 void load_items() {
     for(int i = 0; i < MAX_ITEMS_IN_GAME; ++i) {
         items[i] = (Item){.id = -1}; // mark all items as not in game
