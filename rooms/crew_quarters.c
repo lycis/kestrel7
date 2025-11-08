@@ -13,6 +13,10 @@ bool rh_crew_quarters(const char *cmd) {
         typewriter("You lie down on your bunk and close your eyes for a moment. You feel rested.\n");
         return true;
     } else if (strncmp(cmd, "SEARCH BUNK", 9) == 0 || strncmp(cmd, "SEARCH BUNKS", 13) == 0) {
+        if (items[IID_WRENCH].location_room_id != ITEM_NOT_IN_GAME) {
+            typewriter("It seems like there is nothing more to find.\n");
+            return true;
+        }
         typewriter("You search your bunk and find a wrench tucked under the pillow.\n");
         items[IID_WRENCH].location_room_id = ITEM_CARRIED;
         return true;
